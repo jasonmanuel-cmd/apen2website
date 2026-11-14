@@ -25,7 +25,7 @@ const org = {
   '@type': 'HomeAndConstructionBusiness',
   '@id': ORG_ID,
   name: site.name, foundingDate: String(site.since), url: site.url, logo: `${site.url}/logo.png`, image: `${site.url}/og-default.png`, priceRange: `${offer.community} homes from ${usd(offer.from)}`, telephone: site.phoneHref.replace('tel:', ''), email: site.email,
-  address: { '@type': 'PostalAddress', streetAddress: '785 Tucker Road G295', addressLocality: 'Tehachapi', addressRegion: 'CA', postalCode: '93561', addressCountry: 'US' },
+  address: { '@type': 'PostalAddress', streetAddress: '30330 Horsethief Dr', addressLocality: 'Tehachapi', addressRegion: 'CA', postalCode: '93561', addressCountry: 'US' },
   ...(site.license && { identifier: { '@type': 'PropertyValue', propertyID: 'CSLB License', value: site.license.replace(/\D/g, '') } }),
   // CSLB record checked 2026-10-05: Class B, General Building.
   ...(site.license && { hasCredential: { '@type': 'EducationalOccupationalCredential', credentialCategory: 'license', name: 'California contractor license, Class B General Building', identifier: site.license.replace(/\D/g, ''), recognizedBy: { '@type': 'GovernmentOrganization', name: 'Contractors State License Board', url: 'https://www.cslb.ca.gov/' } } }),

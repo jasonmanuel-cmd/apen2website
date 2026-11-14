@@ -7,7 +7,7 @@ import LeadForm from '../components/LeadForm.astro';
 const path = '/about/';
 const title = `About ${site.name} | Local Home Builder in Tehachapi, CA`;
 const description = `${site.name} builds new and semi-custom homes in Tehachapi and eastern Kern County: six floor plans, including the Sunset Retreat release.`;
-const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
+const mapHref = site.mapsUrl;
 const schema = [webPage(path, title, description, { '@type': 'AboutPage' }), breadcrumb([['Home', '/'], ['About', path]])];
 ---
 <Layout title={title} description={description} schema={schema}>

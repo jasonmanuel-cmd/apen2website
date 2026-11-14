@@ -15,7 +15,8 @@ export const site = {
   phone: '(661) 776-8635',
   phoneHref: 'tel:+16617768635',
   email: 'Aspen2homes@gmail.com',
-  address: '785 Tucker Road G295, Tehachapi, CA 93561',
+  address: '30330 Horsethief Dr, Tehachapi, CA 93561',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Aspen+II+Homes%2C+30330+Horsethief+Dr%2C+Tehachapi%2C+CA&query_place_id=ChIJb9O2iVtswYARqyJ0SolyLBg',
   followUp: 'within 30 minutes during business hours',
   // Owner-confirmed 2026-10-05; matches the Google Business Profile.
   hours: 'Open daily, 7:00 AM – 7:00 PM',
@@ -38,7 +39,7 @@ export const site = {
 // Third-party listings the owner has claimed (2026-10-05). Feeds schema sameAs and the footer "Find us on" links.
 // BBB removed 2026-10-30 at the owner's request.
 export const profiles: [string, string][] = [
-  ['Google', 'https://www.google.com/maps/search/?api=1&query=Aspen+II+Homes%2C+30330+Horsethief+Dr%2C+Tehachapi%2C+CA&query_place_id=ChIJb9O2iVtswYARqyJ0SolyLBg'],
+  ['Google', site.mapsUrl],
   ['Houzz', 'https://www.houzz.com/pro/aspenii-homes'],
   // Yelp removed 2026-10-31 until the new Yelp listing is approved. To restore, add back:
   // ['Yelp', '<new Yelp listing URL>'],

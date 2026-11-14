@@ -10,7 +10,7 @@ const choices = [
   ['financing', 'Ask about financing'],
   ['tour', 'Schedule a tour'],
 ];
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
+const mapUrl = site.mapsUrl;
 const crumbSchema = [webPage('/contact/', `Contact ${site.name}`, `Contact ${site.name} in Tehachapi, CA.`, { '@type': 'ContactPage' }), breadcrumb([['Home', '/'], ['Contact', '/contact/']])];
 ---
 <Layout
