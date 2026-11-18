@@ -1,0 +1,23 @@
+---
+import LeadForm from './LeadForm.astro';
+---
+<section class="section own-lot" id="own-lot" aria-labelledby="own-lot-title">
+  <div class="wrap">
+    <p class="eyebrow">Explore building on your land</p>
+    <h2 id="own-lot-title">Already own <em>a lot?</em></h2>
+    <p class="lede">Tell us where your parcel is and when you hope to build. Start a conversation with Aspen II Homes about what a feasibility review would involve.</p>
+    <p class="limits">This is an initial conversation, not a determination that your lot is buildable or a commitment to build. Zoning, access, utilities, site conditions, permits and service-area fit need review before any scope, price or schedule can be confirmed.</p>
+    <details>
+      <summary class="btn">Discuss my lot <span aria-hidden="true">→</span></summary>
+      <div class="form-wrap"><LeadForm ownLot source="Build on your lot" /></div>
+    </details>
+  </div>
+</section>
+<style>
+  .own-lot { background: var(--sand-2); }
+  .lede, .limits { max-width: 65ch; }
+  .lede { font-size: 1.15rem; }
+  .limits { color: var(--muted); }
+  summary { cursor: pointer; width: fit-content; margin-top: 1.5rem; }
+  .form-wrap { max-width: 42rem; margin-top: 1.5rem; }
+</style>

@@ -1,4 +1,5 @@
 ---
+import OwnLotSection from '../components/OwnLotSection.astro';
 import Layout from '../layouts/Layout.astro';
 import PlanCard from '../components/PlanCard.astro';
 import { site, plans, sqftRange, planUrl } from '../data/site';
@@ -47,6 +48,7 @@ const schema = [webPage(path, title, description), breadcrumb([['Home', '/'], ['
     <div class="grid">{plans.map((p) => <PlanCard plan={p} />)}</div>
     <p class="ctas"><a class="btn" href="/contact/?interest=semi#form">Request a design consultation</a><a class="btn btn-ghost" href="/our-process/">See the process</a></p>
   </section>
+  <OwnLotSection />
 </Layout>
 
 <style>

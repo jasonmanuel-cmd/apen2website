@@ -154,7 +154,9 @@ export default async function handler(req, res) {
     const community = str(data.community, 100);
     const timeline = str(data.timeline, 150);
     const plan = str(data.plan, 100);
-    const notes = str(data.notes, 3000);
+    const ownLot = data.inquiryType === 'own-lot';
+    const parcelLocation = str(data.parcelLocation, 300);
+    const notes = [ownLot && `Parcel location: ${parcelLocation}`, str(data.notes, ownLot ? 2600 : 3000)].filter(Boolean).join('\n\n');
     const source = str(data.source, 100) || 'Website';
     const contactPref = str(data.contactPref, 20);
     const stage = str(data.stage, 60);
@@ -164,6 +166,7 @@ export default async function handler(req, res) {
     const military = str(data.military, 5) === 'yes';
     // Short routing tags for the subject line, so the team can sort leads at a glance.
     const tags = [
+      ownLot && 'Own lot feasibility',
       /reserve/i.test(timeline) && 'Sunset Retreat',
       /model/i.test(timeline) && 'Model pricing',
       (/financ/i.test(timeline) || firstTime) && 'Financing',
@@ -173,6 +176,10 @@ export default async function handler(req, res) {
     // 1. Bot trap: if the hidden honeypot field is filled, pretend success.
     if (str(data.honeypot)) {
       return reply(req, res, 200, { success: true, message: 'Received' });
+    }
+
+    if (ownLot && (!parcelLocation || !when)) {
+      return reply(req, res, 400, { success: false, error: 'Please enter your parcel location and choose a desired timeline.' });
     }
 
     // 2. Validate required inputs

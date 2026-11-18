@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import OwnLotSection from '../components/OwnLotSection.astro';
 import Layout from '../layouts/Layout.astro';
 import PlanCard from '../components/PlanCard.astro';
 import LeadForm from '../components/LeadForm.astro';
@@ -239,6 +240,8 @@ const schema = [webPage('/', title, description, { primaryImageOfPage: { '@type'
       </div>
     </div>
   </section>
+
+  <OwnLotSection />
 
   <section class="section" id="faq">
     <div class="wrap faq-grid">
