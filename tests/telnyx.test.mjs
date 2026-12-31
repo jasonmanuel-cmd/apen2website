@@ -2,10 +2,10 @@
 // Signatures are real Ed25519, made with a throwaway key pair in the exact scheme Telnyx documents:
 // sign(`${timestamp}|${raw body}`), base64 signature, base64 raw 32-byte public key.
 import assert from 'node:assert';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { Readable } from 'node:stream';
 import handler from '../api/telnyx.js';
-import { verifyTelnyxSignature } from '../lib/telnyx.js';
+import { isHeldSmsDestination, verifyTelnyxSignature } from '../lib/telnyx.js';
 
 const SB = 'https://abc123.supabase.co';
 const SECRET = 'telnyx-webhook-secret-0123456789abcdef';
@@ -142,6 +142,26 @@ for (const [label, ev] of [['our own number', event({ from: { phone_number: '+16
 // ---- the same message is answered once --------------------------------------------------------------------
 world(); { const ev = event({ id: 'dup-1', from: { phone_number: '+16615551777' } }); await run({ body: ev }); await run({ body: ev }); await settle(2, 300); assert.equal(sent.length, 1, 'a retried webhook is answered once'); }
 world({ seenTableMissing: true }); { await run({ body: event({ from: { phone_number: '+16615551778' } }) }); await settle(); assert.equal(sent.length, 1, 'dedupe table missing: answer anyway'); }
+
+// ---- temporary recipient hold -----------------------------------------------------------------------------
+const holdSample = new Set([createHash('sha256').update('6615550199').digest('hex')]);
+assert.equal(isHeldSmsDestination('+1 (661) 555-0199', holdSample), true);
+assert.equal(isHeldSmsDestination('661.555.0199', holdSample), true);
+assert.equal(isHeldSmsDestination('+16615550198', holdSample), false);
+// Supply the actual held destination only for a local test, not in source.
+if (process.env.TEST_HELD_SMS_DESTINATION) {
+  world();
+  const from = { phone_number: process.env.TEST_HELD_SMS_DESTINATION };
+  await run({ body: event({ from, text: 'HOMES' }) }); await settle(1, 150);
+  assert.equal(sent.length, 0, 'held destination must not receive a reply');
+  assert.ok(db.messages.length > 0, 'inbound messages are still stored');
+  await run({ body: event({ from, text: 'STOP' }) }); await settle(1, 150);
+  assert.equal(sent.length, 0, 'all outbound texts are held');
+  assert.equal(db.optouts.length, 1, 'opt-out remains processed');
+  await run({ body: event({ from, text: 'START' }) }); await settle(1, 150);
+  assert.equal(sent.length, 0, 'START does not bypass the hold');
+  assert.equal(db.optouts.length, 0, 'opt-in state is processed separately');
+}
 
 // ---- failures stay quiet and keep secrets out of the logs ----------------------------------------------------
 world({ sendFails: true }); errs.length = 0; r = await run({ body: event({ from: { phone_number: '+16615551779' } }) }); assert.equal(r.code, 200); await settle(1, 200);
