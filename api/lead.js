@@ -3,6 +3,7 @@
 // The database write comes first, so a lead survives an email outage. Both are best effort
 // individually; the visitor only sees a failure when the lead could be neither stored nor emailed.
 // Same-origin only: no CORS headers, so other websites can't post leads through it.
+import { staffRecipients } from '../lib/notify.js';
 import { assessLead, normalizeText } from '../lib/spam.js';
 
 const esc = (s = '') =>
@@ -254,7 +255,6 @@ export default async function handler(req, res) {
     // Until the domain is verified in Resend, RESEND_FROM must stay onboarding@resend.dev,
     // and Resend only delivers to the email address that owns the Resend account.
     const resendKey = process.env.RESEND_API_KEY;
-    const destinationEmail = process.env.NOTIFICATION_EMAIL || 'Aspen2homes@gmail.com';
     const from = process.env.RESEND_FROM || 'Aspen II Homes <onboarding@resend.dev>';
 
     let emailSent = false;
@@ -283,7 +283,7 @@ export default async function handler(req, res) {
       };
       // One email per recipient, so one rejected address (e.g. Resend's test sender only
       // reaches the account owner) can't block delivery to the others.
-      const recipients = destinationEmail.split(',').map((s) => s.trim()).filter(Boolean);
+      const recipients = staffRecipients();
       const results = await Promise.all(recipients.map(async (to) => {
         try {
           const resendRes = await fetch('https://api.resend.com/emails', {
@@ -299,7 +299,7 @@ export default async function handler(req, res) {
         }
       }));
       emailSent = results.some(Boolean);
-      if (!emailSent) emailError = 'Resend rejected or unreachable';
+      if (!emailSent) emailError = recipients.length ? 'Resend rejected or unreachable' : 'Staff delivery held';
     } else {
       console.error('RESEND_API_KEY is not set; lead not emailed.');
       emailError = 'RESEND_API_KEY not set';

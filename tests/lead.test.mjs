@@ -1,4 +1,6 @@
 // Run: npm test. Checks the lead form handler with Resend mocked (no email is sent).
+import { createHash } from 'node:crypto';
+import { staffRecipients } from '../lib/notify.js';
 import assert from 'node:assert';
 import handler from '../api/lead.js';
 
@@ -160,4 +162,12 @@ for (const good of ['6615550100', '(661) 555-0100', '661.555.0100', '+1 661 555 
   mockWorld(); r = await run({ ...lead, phone: good }); assert.equal(r.code, 200, `phone ${good} should be accepted`);
 }
 
-log('ALL LEAD TESTS PASSED (34 cases)');
+// Use a fictional staff address to test hold matching without storing personal data.
+const blocked = createHash('sha256').update('holdsample@gmail.com').digest('hex');
+const holds = new Set([blocked]);
+assert.deepEqual(staffRecipients('Staff <Hold.Sample+tag@GoogleMail.com>, team@example.com', holds), ['team@example.com']);
+assert.deepEqual(staffRecipients('holdsample@gmail.com', holds), []);
+assert.deepEqual(staffRecipients('holdsample@other.example', holds), ['holdsample@other.example']);
+assert.deepEqual(staffRecipients('', holds), ['Aspen2homes@gmail.com']);
+
+log('ALL LEAD TESTS PASSED');
